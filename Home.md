@@ -115,7 +115,7 @@ Proyecto de 8 semanas dividido en 4 sprints de 2 semanas, con 3 integrantes (Bac
 
 ### GitHub Project Board
 
-El backlog completo (30 issues) vive en el GitHub Project: **[QuickDish – Restaurant Ordering Platform](https://github.com/users/AleSarahi/projects/1)**, vinculado al repositorio [iteso-devops-restaurant-ordering-system](https://github.com/mrcarpinchoo/iteso-devops-restaurant-ordering-system).
+El backlog completo (30 issues) vive en el GitHub Project: **[QuickDish](https://github.com/users/mrcarpinchoo/projects/2)**, vinculado directamente al repositorio [iteso-devops-restaurant-ordering-system](https://github.com/mrcarpinchoo/iteso-devops-restaurant-ordering-system).
 
 - **Status:** Backlog · Todo (sprint actual) · In Progress · In Review · Done.
 - **Campos:** Sprint (iteración), Prioridad (Alta/Media/Baja), Estimación (story points), Área (Backend, Base de datos, Frontend, DevOps, QA, Docs) y Responsable.
