@@ -122,4 +122,5 @@ El backlog completo (30 issues) vive en el GitHub Project: **[QuickDish](https:/
 - **Etiquetas:** backend, database, frontend, devops, testing, docs, auth, enhancement, nice-to-have.
 - **Vistas:** Board (por Status), Por sprint (tabla agrupada por Sprint), Por persona (tabla agrupada por Responsable).
 
-*(Insertar aquí captura de pantalla del Board antes de exportar a PDF.)*
+<img width="1365" height="634" alt="image" src="https://github.com/user-attachments/assets/0f1b2fe1-aafa-4c5c-92e1-e3baf59fde94" />
+
