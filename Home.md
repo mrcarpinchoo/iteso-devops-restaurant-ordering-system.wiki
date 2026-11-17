@@ -1,15 +1,27 @@
 # QuickDish: Restaurant Ordering Platform
 
 **Instituto Tecnológico y de Estudios Superiores de Occidente (ITESO)**
-Propuesta del proyecto final — Infraestructura para el Desarrollo Continuo
+Proyecto final — Infraestructura para el Desarrollo Continuo
 
 **Alumnos:**
-- Karen Elizabeth González Santana
-- Alejandra Sarahí González Rayas
-- Guillermo Alejandro Romero Vázquez
+- Karen Elizabeth González Santana (Frontend y Docs)
+- Alejandra Sarahí González Rayas (Backend y BD)
+- Guillermo Alejandro Romero Vázquez (DevOps y QA)
 
 **Docente:** Luis Eduardo Estrada Rodríguez
-**Fecha:** 04 de octubre de 2026, Guadalajara, Jalisco
+**Propuesta:** 04 de octubre de 2026 · **Versión final:** 16 de noviembre de 2026, Guadalajara, Jalisco
+
+---
+
+## Páginas de la wiki
+
+| Página | Qué encuentras |
+|---|---|
+| [Infraestructura](Infraestructura) | Ambientes Dev y Prod, recursos de Cloudflare, Terraform |
+| [Deployment y pipelines](Deployment-y-pipelines) | Ramas, PRs, CI, deploy a Dev, aprobación y deploy a Prod |
+| [API](API) | Endpoints, roles y ejemplos de request y response |
+| [Pruebas y observabilidad](Pruebas-y-observabilidad) | Cómo correr las pruebas, cobertura, APM y métricas |
+| [Guion de la presentación](Guion-de-la-presentacion) | Pasos de la demo y quién los hace |
 
 ---
 
@@ -17,15 +29,15 @@ Propuesta del proyecto final — Infraestructura para el Desarrollo Continuo
 
 QuickDish es una aplicación web que digitaliza la toma de pedidos de un restaurante. Los clientes consultan el menú por categorías, agregan platillos a un carrito y generan su pedido sin intervención de un mesero. El personal del restaurante administra desde un panel el menú (categorías, productos y disponibilidad) y da seguimiento a cada pedido. El estado del pedido avanza de pendiente a en preparación, luego a listo y finalmente a entregado.
 
-El sistema maneja dos roles, cliente y administrador, con autenticación. No incluye pagos reales para mantener el alcance dentro de dos meses.
+El sistema maneja dos roles, cliente y administrador, con autenticación. No incluye pagos reales para mantener el alcance dentro del tiempo del curso.
 
 ## Componentes
 
 | Componente | Responsabilidad |
 |---|---|
 | Usuario | Registro, inicio de sesión y rol (cliente o admin) |
-| Categoría | Agrupa los productos del menú (bebidas, postres…) |
-| Producto | Platillo con precio, imagen y disponibilidad |
+| Categoría | Agrupa los productos del menú (tacos, bowls, bebidas, postres) |
+| Producto | Platillo con precio en centavos, imagen y disponibilidad |
 | Carrito / ItemCarrito | Productos que el cliente va a pedir |
 | Pedido / DetallePedido | Orden generada a partir del carrito y su seguimiento |
 | EstadoPedido | Ciclo de vida del pedido |
@@ -34,93 +46,105 @@ El sistema maneja dos roles, cliente y administrador, con autenticación. No inc
 
 | Componente | Create | Read | Update | Delete | Rol |
 |---|---|---|---|---|---|
-| Usuario | `registrar()` | `obtenerPerfil()`, `listar()` | `actualizar()` | `eliminar()` | Cliente / Admin |
-| Usuario (auth) | `iniciarSesion()` | | | `cerrarSesion()` | Todos |
-| Categoría | `crear()` | `listar()`, `obtenerPorId()` | `actualizar()` | `eliminar()` | Lectura pública, escritura Admin |
-| Producto | `crear()` | `listar(filtros)`, `obtenerPorId()` | `actualizar()`, `cambiarDisponibilidad()` | `eliminar()` | Lectura pública, escritura Admin |
-| Carrito | `agregarItem()` | `obtener()`, `calcularTotal()` | `actualizarCantidad()` | `quitarItem()`, `vaciar()` | Cliente |
-| Pedido | `crearDesdeCarrito()` | `listarPorUsuario()`, `listarTodos(estado)`, `obtenerPorId()` | `cambiarEstado()` | `cancelar()` | Cliente crea y cancela, Admin cambia estado |
+| Usuario | `POST /auth/register` | `GET /users/me`, `GET /users` | `PATCH /users/me` | `DELETE /users/:id` | Cliente / Admin |
+| Usuario (auth) | `POST /auth/login` | | | `POST /auth/logout` | Todos |
+| Categoría | `POST /categories` | `GET /categories`, `GET /categories/:id` | `PUT /categories/:id` | `DELETE /categories/:id` | Lectura pública, escritura Admin |
+| Producto | `POST /products` | `GET /products`, `GET /products/:id` | `PUT /products/:id`, `PATCH /products/:id` (disponibilidad) | `DELETE /products/:id` | Lectura pública, escritura Admin |
+| Carrito | `POST /cart/items` | `GET /cart` | `PATCH /cart/items/:id` | `DELETE /cart/items/:id`, `DELETE /cart` | Cliente |
+| Pedido | `POST /orders` | `GET /orders/mine`, `GET /orders/:id`, `GET /orders` (admin) | `PATCH /orders/:id/status` (admin) | `POST /orders/:id/cancel` | Cliente crea y cancela, Admin cambia estado |
+
+El detalle de cada endpoint está en [API](API).
 
 **Reglas de negocio:**
-- Un pedido solo se puede cancelar mientras esté en `PENDIENTE`.
-- `DetallePedido` guarda el `precioUnitario` del momento de la compra. Así, si después cambia el precio del producto, los pedidos anteriores no se alteran.
-- No se pueden agregar al carrito productos con `disponible = false`.
+- Un pedido solo se puede cancelar mientras esté en `PENDING`.
+- Los estados avanzan de uno en uno: `PENDING` → `IN_PREPARATION` → `READY` → `DELIVERED`. `CANCELLED` es el único salto fuera de esa secuencia.
+- `DetallePedido` guarda el precio unitario del momento de la compra. Si después cambia el precio del producto, los pedidos anteriores no se alteran.
+- No se pueden agregar al carrito productos con `available = false`.
+- El dinero se guarda en centavos enteros (`priceCents`, `totalCents`, `unitPriceCents`).
+- Crear un pedido es atómico: se hace con un `batch` de D1. Si el carrito cambió entre la lectura y la escritura, la API responde `409 CART_CHANGED`.
 
 ### Diagrama de clases
 
 ![Diagrama de clases](diagrama_clases.png)
 
-## Stack de Tecnologías
+## Stack de tecnologías
 
-| Component | Technology |
+| Componente | Tecnología |
 |---|---|
-| Frontend | React + TypeScript + Vite |
-| Styling | Tailwind CSS |
+| Frontend | React 19 + TypeScript + Vite |
+| Estilos | Tailwind CSS v4 |
 | Backend | Cloudflare Workers + Hono |
-| Language | TypeScript |
-| Database | Cloudflare D1 (SQLite) |
-| ORM | Prisma ORM |
-| Validation | Zod |
-| Authentication | JWT |
-| Testing | Vitest |
-| API testing | Hono testing utilities / Vitest |
-| Containerization | Docker |
-| Container Registry | Docker Hub |
+| Base de datos | Cloudflare D1 (SQLite) |
+| ORM | Prisma 7 con el adaptador de D1 |
+| Validación | Zod |
+| Autenticación | JWT (HS256, 8 horas) con contraseñas en PBKDF2 |
+| Pruebas | Vitest (API con `app.request()`, frontend con Testing Library) |
+| Calidad de código | ESLint + Prettier |
+| Contenedores | Docker: entorno aislado para pruebas y desarrollo local de la API (no se publica en Docker Hub) |
 | CI/CD | GitHub Actions |
-| Frontend hosting | Cloudflare Pages |
-| Backend hosting | Cloudflare Workers |
-| Database hosting | Cloudflare D1 |
-| Infrastructure as Code | Terraform |
-| Code quality | ESLint + Prettier |
-| Version control | Git + GitHub |
+| Hosting del frontend | Cloudflare Pages |
+| Hosting de la API | Cloudflare Workers |
+| Base de datos hospedada | Cloudflare D1 |
+| Infraestructura como código | Terraform (repo `quickdish-infra`) |
+| Observabilidad | Sentry (APM) y métricas de Cloudflare |
+| Control de versiones | Git + GitHub |
 
-### Diagrama de Arquitectura
+### Diagrama de arquitectura
 
 ![Diagrama de arquitectura](diagrama_arquitectura.png)
 
 ### Diagrama de CI/CD
 
-![Diagrama de CI/CD](diagrama_cicd.png)
+La imagen siguiente es de la propuesta del 4 de octubre y ya no es exacta: usaba `develop` y `staging`. El flujo vigente está en [Deployment y pipelines](Deployment-y-pipelines).
+
+![Diagrama de CI/CD (propuesta)](diagrama_cicd.png)
 
 ## Plan de trabajo
 
+### Repositorios
+
+| Repositorio | Contenido |
+|---|---|
+| [iteso-devops-restaurant-ordering-system](https://github.com/mrcarpinchoo/iteso-devops-restaurant-ordering-system) | Issues, board y wiki (este repo, sin código) |
+| [quickdish-api](https://github.com/mrcarpinchoo/quickdish-api) | API en Hono sobre Cloudflare Workers |
+| [quickdish-frontend](https://github.com/mrcarpinchoo/quickdish-frontend) | Aplicación React |
+| [quickdish-infra](https://github.com/mrcarpinchoo/quickdish-infra) | Terraform de Cloudflare (D1 y Pages por ambiente) |
+
+Los PRs de código referencian los issues con la referencia completa, por ejemplo `mrcarpinchoo/iteso-devops-restaurant-ordering-system#19`, porque los issues viven en este repo.
+
 ### Estrategia de ramas
 
-El repositorio sigue un flujo de dos ramas largas más ramas cortas de trabajo:
+El proyecto usa GitHub Flow con promoción a dos ambientes.
 
 | Rama | Propósito | Reglas |
 |---|---|---|
-| `main` | Código en producción (Cloudflare Pages/Workers de prod) | Protegida. Solo recibe merges vía PR desde `develop` o `hotfix/*`. Requiere CI en verde y 1 aprobación. Cada merge genera un tag `vX.Y.Z`. |
-| `develop` | Integración continua del sprint actual (staging) | Protegida. Solo recibe merges vía PR desde `feature/*`. Requiere CI en verde y 1 aprobación. |
-| `feature/<issue>-<slug>` | Una funcionalidad o issue del board (p. ej. `feature/8-registro-login`) | Nace de `develop`, se fusiona a `develop` y se borra al mergear. |
-| `hotfix/<slug>` | Corrección urgente en producción | Nace de `main`, se fusiona a `main` y luego se sincroniza a `develop`. |
+| `main` | Código que se despliega a Dev y, con aprobación, a Prod | Protegida. Solo recibe PRs. Requiere 1 aprobación de otro integrante y los checks `Test` y `Build` en verde. |
+| `feature/<issue>-<slug>` | Un cambio o story del board | Nace de `main` y se borra al mergear. |
 
-**Reglas de Pull Request:**
-- Todo cambio a `main` o `develop` pasa por PR; no se permite push directo (branch protection).
-- El PR debe pasar el workflow de CI (lint, pruebas unitarias con Vitest, build) antes de poder fusionarse.
-- Requiere al menos 1 aprobación de otro integrante del equipo.
-- El PR referencia el issue que resuelve (`Closes #N`) para que el item del board pase automáticamente a **Done**.
-- Los PR a `main` solo se abren desde `develop` (fin de sprint) o desde `hotfix/*`.
+**Reglas de PR:**
+- No hay push directo a `main` desde el 10 de noviembre.
+- Cada PR necesita 1 aprobación de otra persona.
+- Los PRs intermedios usan `Refs #N` y el último `Closes #N`, para que el board y los commits queden ligados.
+- Un PR apilado (que apunta a la rama de otro PR) se cambia a `main` después de mergear el de abajo.
 
-### Sprints
+### Plan final de una semana
 
-Proyecto de 8 semanas dividido en 4 sprints de 2 semanas, con 3 integrantes (Backend/BD, Frontend/Docs, DevOps/QA):
+El proyecto tuvo 8 semanas en la propuesta. El plan final cubrió del 10 al 16 de noviembre de 2026, con 3 PBIs y 13 stories.
 
-| Sprint | Fechas | Enfoque |
-|---|---|---|
-| Sprint 1 | 5 oct – 18 oct 2026 | Setup e infraestructura base |
-| Sprint 2 | 19 oct – 1 nov 2026 | Autenticación y menú |
-| Sprint 3 | 2 nov – 15 nov 2026 | Carrito y pedidos |
-| Sprint 4 | 16 nov – 29 nov 2026 | Panel administrativo y despliegue |
+| PBI | Responsable | Stories | Puntos |
+|---|---|---|---:|
+| [#4](https://github.com/mrcarpinchoo/iteso-devops-restaurant-ordering-system/issues/4) Backend y BD | Ale | #5, #8, #11, #18 | 35 |
+| [#20](https://github.com/mrcarpinchoo/iteso-devops-restaurant-ordering-system/issues/20) Frontend y Docs | Karen | #13, #19, #25, #7 | 36 |
+| [#21](https://github.com/mrcarpinchoo/iteso-devops-restaurant-ordering-system/issues/21) DevOps y QA | Alex | #3, #14, #27, #2, #15 | 38 |
 
-### GitHub Project Board
+El board del proyecto está en [QuickDish (Project #2)](https://github.com/users/mrcarpinchoo/projects/2). Estados: Todo, In Progress, In Review, Done.
 
-El backlog completo (30 issues) vive en el GitHub Project: **[QuickDish](https://github.com/users/mrcarpinchoo/projects/2)**, vinculado directamente al repositorio [iteso-devops-restaurant-ordering-system](https://github.com/mrcarpinchoo/iteso-devops-restaurant-ordering-system).
+---
 
-- **Status:** Backlog · Todo (sprint actual) · In Progress · In Review · Done.
-- **Campos:** Sprint (iteración), Prioridad (Alta/Media/Baja), Estimación (story points), Área (Backend, Base de datos, Frontend, DevOps, QA, Docs) y Responsable.
-- **Etiquetas:** backend, database, frontend, devops, testing, docs, auth, enhancement, nice-to-have.
-- **Vistas:** Board (por Status), Por sprint (tabla agrupada por Sprint), Por persona (tabla agrupada por Responsable).
+## Lo que cambió desde la propuesta
 
-<img width="1365" height="634" alt="image" src="https://github.com/user-attachments/assets/0f1b2fe1-aafa-4c5c-92e1-e3baf59fde94" />
-
+- Se eliminó `develop` y GitFlow. Hay `main` y ramas `feature/*`.
+- El ambiente de integración se llama **Dev**, no staging.
+- El proyecto pasó de monorepo a tres repositorios (API, frontend, infra).
+- Los PRs de código se revisan con 1 aprobación y los checks de CI son obligatorios.
+- Docker se usa para el entorno de pruebas de la API, no como imagen publicada.
