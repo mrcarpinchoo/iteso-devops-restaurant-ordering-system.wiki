@@ -58,10 +58,10 @@ Nombres solamente; los valores no se publican.
 
 | Servicio | Dev | Prod |
 |---|---|---|
-| API | `https://quickdish-api-dev.<subdominio>.workers.dev` | `https://quickdish-api-prod.<subdominio>.workers.dev` |
+| API | `https://quickdish-api-dev.guillermo-romero.workers.dev` | `https://quickdish-api-prod.guillermo-romero.workers.dev` |
 | Frontend | `https://quickdish-frontend-dev.pages.dev` | `https://quickdish-frontend-prod.pages.dev` |
 
-> Pendiente: completar el subdominio de cuenta de los Workers y confirmar las URLs del frontend cuando se haga su primer deploy.
+> Pendiente: confirmar que el primer deploy del frontend responde en estas URLs. El PR #6 ya está aprobado; falta el merge a `main` y la aprobación del environment Production.
 
 ## Protección de `main`
 
