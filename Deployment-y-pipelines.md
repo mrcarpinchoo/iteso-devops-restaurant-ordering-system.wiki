@@ -41,8 +41,10 @@ Archivo: `.github/workflows/pipeline.yml` en [quickdish-frontend](https://github
 |---|---|
 | **Test** | Typecheck, lint, `format:check` y `test:ci` con cobertura. Sube `test-report` y `coverage-report`. |
 | **Build** | `pnpm build` y sube `frontend-build`. |
+| **Deploy to Development** | Solo push a `main`. Compila con las variables de Dev y publica en `quickdish-frontend-dev`. Comprueba que el sitio sirva el build nuevo. |
+| **Deploy to Production** | Después de Dev y de la aprobación del environment `Production`. Compila con las variables de Prod y publica en `quickdish-frontend-prod`. |
 
-El frontend no tiene Dockerfile: el runner de GitHub usa la versión de pnpm de `packageManager` y la de Node de `.nvmrc`. Los deploys a Dev y a Prod del frontend se agregan en un PR posterior. Vite fija las variables `VITE_*` al compilar, así que cada ambiente necesita su propio build.
+El frontend no tiene Dockerfile: el runner de GitHub usa la versión de pnpm de `packageManager` y la de Node de `.nvmrc`. Vite fija las variables `VITE_*` al compilar, así que cada ambiente tiene su propio build. Las acciones compuestas están en `.github/actions/` (`setup` y `deploy-site`).
 
 ## Secretos y variables
 
@@ -61,7 +63,7 @@ Nombres solamente; los valores no se publican.
 | API | `https://quickdish-api-dev.guillermo-romero.workers.dev` | `https://quickdish-api-prod.guillermo-romero.workers.dev` |
 | Frontend | `https://quickdish-frontend-dev.pages.dev` | `https://quickdish-frontend-prod.pages.dev` |
 
-> Pendiente: confirmar que el primer deploy del frontend responde en estas URLs. El PR #6 ya está aprobado; falta el merge a `main` y la aprobación del environment Production.
+> Pendiente: confirmar que el primer deploy del frontend en Dev y en Prod responde en estas URLs antes de la demo.
 
 ## Protección de `main`
 

@@ -9,9 +9,9 @@
 | 3 | Cambio visible en `feature/<issue>-<slug>` y PR (texto del badge o del menú) | Karen | Nada |
 | 4 | Revisar y aprobar el PR; merge a `main` | Ale | Paso 3 |
 | 5 | Pipeline de Dev: pruebas unitarias y cobertura en el run | Alex | api#8 y #9, frontend#5 mergeados |
-| 6 | Ver el cambio en la URL de Dev del frontend | Karen | Deploy del frontend a Dev (pendiente) |
+| 6 | Ver el cambio en la URL de Dev del frontend | Karen | Deploy del frontend a Dev |
 | 7 | Aprobar el deploy a Prod en `Review deployments` | Ale | Environment Production con reviewers |
-| 8 | Ver el cambio en la URL pública de Prod | Ale | Paso 7 y deploy del frontend a Prod (pendiente) |
+| 8 | Ver el cambio en la URL pública de Prod | Ale | Paso 7 y deploy del frontend a Prod |
 | 9 | APM: un error, una traza y un mensaje en Sentry | Alex | Sentry en la API (#2, pendiente) |
 | 10 | Métricas de CPU, memoria y requests en Cloudflare | Alex | Tráfico generado y #2 |
 | 11 | Repo de Terraform (`quickdish-infra`) y el resultado de `apply` | Alex | Nada |
@@ -30,5 +30,5 @@
 
 ## Pendientes que bloquean el guion
 
-- Deploy del frontend a Dev y Prod (pasos 6 y 8): el pipeline del frontend todavía solo hace Test y Build.
+- Primer deploy del frontend a Dev y Prod (pasos 6 y 8): el pipeline ya tiene los jobs de deploy; falta confirmar que las URLs responden.
 - Sentry y métricas (pasos 9 y 10): historia #2, pendiente.
