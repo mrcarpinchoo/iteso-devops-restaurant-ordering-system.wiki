@@ -30,5 +30,4 @@
 
 ## Pendientes que bloquean el guion
 
-- Primer deploy del frontend a Dev y Prod (pasos 6 y 8): el pipeline ya tiene los jobs de deploy; falta confirmar que las URLs responden.
 - Sentry y métricas (pasos 9 y 10): historia #2, pendiente.

@@ -63,7 +63,7 @@ Nombres solamente; los valores no se publican.
 | API | `https://quickdish-api-dev.guillermo-romero.workers.dev` | `https://quickdish-api-prod.guillermo-romero.workers.dev` |
 | Frontend | `https://quickdish-frontend-dev.pages.dev` | `https://quickdish-frontend-prod.pages.dev` |
 
-> Pendiente: confirmar que el primer deploy del frontend en Dev y en Prod responde en estas URLs antes de la demo.
+> Verificado: ambas URLs del frontend responden `200`, y la API responde en `/health` con `status: ok`, `db: ok` y el `env` correcto en Dev y en Prod.
 
 ## Protección de `main`
 
